@@ -128,9 +128,14 @@
 	// load konten ajax
 		
         var function_ajaxify = function(e, ele){
+            var href = $(ele).attr("href") || "";
+            if ($(ele).hasClass('no-ajax') || /^(?:blob:|data:|file:)/i.test(href)) {
+                return true;
+            }
+
             e.preventDefault();
 
-            var url = $(ele).attr("href");
+            var url = href;
             //var pageContent = $('.page-content');
             var pageContentBody = $('.content-wrapper');
 

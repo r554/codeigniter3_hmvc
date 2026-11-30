@@ -159,7 +159,7 @@
                 <td><?= $f['size'] ?></td>
                 <td><?= $f['date'] ?></td>
                 <td>
-                  <a href="<?= site_url('download-backup/' . $f['name']) ?>" class="btn btn-xs btn-info btn-flat" title="Download">
+                  <a href="<?= site_url('download-backup/' . rawurlencode($f['name'])) ?>" class="btn btn-xs btn-info btn-flat no-ajax" title="Download">
                     <i class="fa fa-download"></i>
                   </a>
                   <button class="btn btn-xs btn-danger btn-flat btn-hapus-backup"
@@ -389,14 +389,27 @@ function spinnerResult(el) {
   $(el).html('<i class="fa fa-spinner fa-spin"></i> Memproses...');
 }
 
+function safeBackupUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  try {
+    var parsed = new URL(url, window.location.origin);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    return parsed.href;
+  } catch (e) {
+    return '';
+  }
+}
+
 function buildExtra(r) {
   var extra = '';
   if (r.status === 'ok') {
-    if (r.url) {
-      extra += ' &nbsp;<a href="' + r.url + '" class="btn btn-xs btn-info btn-flat"><i class="fa fa-download"></i> Download (' + r.size + ')</a>';
+    var downloadUrl = safeBackupUrl(r.url);
+    var cloudUrl = safeBackupUrl(r.cloud_url);
+    if (downloadUrl) {
+      extra += ' &nbsp;<a href="' + $('<div>').text(downloadUrl).html() + '" class="btn btn-xs btn-info btn-flat"><i class="fa fa-download"></i> Download (' + $('<div>').text(r.size || '').html() + ')</a>';
     }
-    if (r.cloud_url) {
-      extra += ' &nbsp;<a href="' + r.cloud_url + '" target="_blank" class="btn btn-xs btn-default btn-flat"><i class="fa fa-cloud"></i> Cloud</a>';
+    if (cloudUrl) {
+      extra += ' &nbsp;<a href="' + $('<div>').text(cloudUrl).html() + '" target="_blank" rel="noopener" class="btn btn-xs btn-default btn-flat"><i class="fa fa-cloud"></i> Cloud</a>';
     }
   }
   return extra;
